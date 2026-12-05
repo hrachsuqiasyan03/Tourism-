@@ -32,3 +32,4 @@ flutter:
   assets:
     - assets/images/regions/
     - assets/images/places/
+    - assets/images/planning/

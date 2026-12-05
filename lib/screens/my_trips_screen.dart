@@ -498,8 +498,8 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 178,
-            height: 178,
+            width: 196,
+            height: 196,
             decoration: const BoxDecoration(
               color: Color(0xFFE7EFEA),
               shape: BoxShape.circle,
@@ -507,22 +507,20 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                const Icon(
-                  Icons.landscape_rounded,
-                  size: 108,
-                  color: Color(0xFFB8CDC1),
-                ),
-                Positioned(
-                  right: 32,
-                  bottom: 28,
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    decoration: const BoxDecoration(
-                      color: _forest,
-                      shape: BoxShape.circle,
+                ClipOval(
+                  child: SizedBox(
+                    width: 210,
+                    height: 210,
+                    child: Transform.scale(
+                      scale: 1.35,
+                      child: Image.asset(
+                        'assets/images/planning/armenia_trip_planning.png',
+                        width: 210,
+                        height: 210,
+                        fit: BoxFit.cover,
+                        semanticLabel: 'Հայաստանի տեսարժան վայրերի քարտեզ',
+                      ),
                     ),
-                    child: const Icon(Icons.add_road, color: Colors.white),
                   ),
                 ),
               ],
