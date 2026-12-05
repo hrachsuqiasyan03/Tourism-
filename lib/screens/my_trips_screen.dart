@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/app_locale.dart';
 import '../models/trip.dart';
 import '../services/trip_repository.dart';
+import '../services/guest_access.dart';
 import 'create_trip_screen.dart';
 import 'smart_trip_screen.dart';
 import 'trip_details_screen.dart';
@@ -20,6 +21,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   String _filter = 'Բոլորը';
 
   Future<void> _createTrip() async {
+    if (GuestAccess.requireAccount(context)) return;
     final trip = await Navigator.push<Trip>(
       context,
       MaterialPageRoute(builder: (_) => const CreateTripScreen()),
@@ -28,6 +30,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   }
 
   Future<void> _generateTrip() async {
+    if (GuestAccess.requireAccount(context)) return;
     final trip = await Navigator.push<Trip>(
       context,
       MaterialPageRoute(builder: (_) => const SmartTripScreen()),
@@ -41,6 +44,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   }
 
   Future<void> _editTrip(Trip trip) async {
+    if (GuestAccess.requireAccount(context)) return;
     final updated = await Navigator.push<Trip>(
       context,
       MaterialPageRoute(builder: (_) => CreateTripScreen(trip: trip)),
@@ -49,6 +53,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   }
 
   Future<void> _deleteTrip(Trip trip) async {
+    if (GuestAccess.requireAccount(context)) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -70,6 +75,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   }
 
   Future<void> _shareTrip(Trip trip) async {
+    if (GuestAccess.requireAccount(context)) return;
     final text = StringBuffer()
       ..writeln(trip.name)
       ..writeln('${_date(trip.startDate)} — ${_date(trip.endDate)}')
@@ -325,6 +331,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                           if (action == 'edit') _editTrip(trip);
                           if (action == 'delete') _deleteTrip(trip);
                           if (action == 'duplicate') {
+                            if (GuestAccess.requireAccount(context)) return;
                             TripRepository.add(trip.duplicate());
                           }
                           if (action == 'share') _shareTrip(trip);

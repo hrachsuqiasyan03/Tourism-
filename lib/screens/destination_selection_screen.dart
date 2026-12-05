@@ -5,6 +5,7 @@ import '../data/mock_places.dart' as mock;
 import '../models/place.dart';
 import '../models/trip.dart';
 import '../services/trip_repository.dart';
+import '../services/guest_access.dart';
 import 'place_details_screen.dart';
 
 class DestinationSelectionScreen extends StatefulWidget {
@@ -62,6 +63,7 @@ class _DestinationSelectionScreenState
   }
 
   void _add(Place place) {
+    if (GuestAccess.requireAccount(context)) return;
     if (widget.trip.places.any((item) => item.id == place.id)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Այս վայրը արդեն ավելացված է։')),

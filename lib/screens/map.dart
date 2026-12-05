@@ -7,6 +7,7 @@ import '../data/mock_places.dart';
 import '../data/mock_regions.dart';
 import '../models/place.dart';
 import '../services/favorites_service.dart';
+import '../services/guest_access.dart';
 import '../services/location_service.dart';
 import '../services/map_service.dart';
 import '../services/selected_places_service.dart';
@@ -215,6 +216,7 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   Future<void> _showMyLocation() async {
+    if (GuestAccess.requireAccount(context)) return;
     setState(() => _loadingLocation = true);
     try {
       final position = await LocationService.getCurrentPosition();
@@ -424,8 +426,10 @@ class _MapScreenState extends State<MapScreen> {
                   tooltip: isFavorite
                       ? 'Հեռացնել ընտրանիից'
                       : 'Ավելացնել ընտրանի',
-                  onPressed: () =>
-                      setState(() => FavoritesService.toggleFavorite(place)),
+                  onPressed: () {
+                    if (GuestAccess.requireAccount(context)) return;
+                    setState(() => FavoritesService.toggleFavorite(place));
+                  },
                   icon: Icon(
                     isFavorite ? Icons.favorite : Icons.favorite_border,
                     color: Colors.red,
@@ -457,13 +461,18 @@ class _MapScreenState extends State<MapScreen> {
                   child: const Text('Դիտել մանրամասներ'),
                 ),
                 TextButton.icon(
-                  onPressed: () => _openDirections(place),
+                  onPressed: () {
+                    if (GuestAccess.requireAccount(context)) return;
+                    _openDirections(place);
+                  },
                   icon: const Icon(Icons.directions, size: 18),
                   label: const Text('Ուղղություններ'),
                 ),
                 TextButton.icon(
-                  onPressed: () =>
-                      setState(() => SelectedPlacesService.togglePlace(place)),
+                  onPressed: () {
+                    if (GuestAccess.requireAccount(context)) return;
+                    setState(() => SelectedPlacesService.togglePlace(place));
+                  },
                   icon: Icon(
                     isPinned ? Icons.push_pin : Icons.add_road,
                     size: 18,

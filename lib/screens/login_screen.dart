@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'main_screen.dart';
 import 'map.dart';
 import 'register_screen.dart';
+import '../services/guest_access.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -95,12 +96,15 @@ class _LoginScreenState extends State<LoginScreen> {
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton(
-                              onPressed: () => Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const MainScreen(),
-                                ),
-                              ),
+                              onPressed: () {
+                                GuestAccess.isGuest = false;
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const MainScreen(),
+                                  ),
+                                );
+                              },
                               child: const Text('Մուտք'),
                             ),
                           ),
@@ -121,10 +125,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 14),
                   OutlinedButton.icon(
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const MapScreen()),
-                    ),
+                    onPressed: () {
+                      GuestAccess.isGuest = true;
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const MainScreen()),
+                      );
+                    },
                     icon: const Icon(Icons.map_outlined),
                     label: const Text('Զննել որպես հյուր'),
                   ),

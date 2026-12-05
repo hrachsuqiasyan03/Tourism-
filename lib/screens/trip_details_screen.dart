@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/app_locale.dart';
 import '../models/trip.dart';
 import '../services/trip_repository.dart';
+import '../services/guest_access.dart';
 import 'create_trip_screen.dart';
 import 'destination_selection_screen.dart';
 import 'place_details_screen.dart';
@@ -32,6 +33,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
   }
 
   void _changed() {
+    if (GuestAccess.requireAccount(context)) return;
     TripRepository.update(_trip);
     setState(() {});
   }
@@ -57,6 +59,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
   }
 
   Future<void> _addDestination() async {
+    if (GuestAccess.requireAccount(context)) return;
     await Navigator.push<void>(
       context,
       MaterialPageRoute(
@@ -80,6 +83,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
   }
 
   Future<void> _editTrip() async {
+    if (GuestAccess.requireAccount(context)) return;
     final result = await Navigator.push<Trip>(
       context,
       MaterialPageRoute(builder: (_) => CreateTripScreen(trip: _trip)),
@@ -91,6 +95,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
   }
 
   Future<void> _visitActions(TripPlace visit) async {
+    if (GuestAccess.requireAccount(context)) return;
     final action = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -247,6 +252,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
   }
 
   Future<void> _addExpense([int? editIndex]) async {
+    if (GuestAccess.requireAccount(context)) return;
     final previous = editIndex == null ? null : _trip.expenses[editIndex];
     final result = await showDialog<TripExpense>(
       context: context,
@@ -262,6 +268,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
   }
 
   Future<void> _setBudget() async {
+    if (GuestAccess.requireAccount(context)) return;
     final controller = TextEditingController(
       text: _trip.estimatedBudget == 0
           ? ''
@@ -490,6 +497,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
                   itemCount: day.places.length,
                   onReorderItem: (oldIndex, newIndex) {
+                    if (GuestAccess.requireAccount(context)) return;
                     final visit = day.places.removeAt(oldIndex);
                     day.places.insert(newIndex, visit);
                     if (day.places.isNotEmpty) {

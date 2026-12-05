@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/app_settings.dart';
+import '../services/guest_access.dart';
 import 'home_screen.dart';
 import 'search_screen.dart';
 import 'favorites_screen.dart';
@@ -40,6 +41,7 @@ class _MainScreenState extends State<MainScreen> {
           labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
 
           onDestinationSelected: (index) {
+            if (index >= 2 && GuestAccess.requireAccount(context)) return;
             setState(() {
               currentIndex = index;
             });

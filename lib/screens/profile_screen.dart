@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/profile_repository.dart';
+import '../services/guest_access.dart';
 import 'edit_profile_screen.dart';
 import 'login_screen.dart';
 import 'settings_screen.dart';
@@ -14,6 +15,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _editProfile() async {
+    if (GuestAccess.requireAccount(context)) return;
     final saved = await Navigator.push<bool>(
       context,
       MaterialPageRoute(builder: (_) => const EditProfileScreen()),

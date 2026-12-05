@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/map_service.dart';
 import '../models/place.dart';
 import '../services/favorites_service.dart';
+import '../services/guest_access.dart';
 import '../services/selected_places_service.dart';
 import 'map.dart';
 
@@ -123,6 +124,7 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       onPressed: () {
+                        if (GuestAccess.requireAccount(context)) return;
                         setState(() {
                           FavoritesService.toggleFavorite(place);
                         });
@@ -131,9 +133,7 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                         isFavorite ? Icons.favorite : Icons.favorite_border,
                       ),
                       label: Text(
-                        isFavorite
-                            ? 'Հեռացնել ընտրանիից'
-                            : 'Ավելացնել ընտրանի',
+                        isFavorite ? 'Հեռացնել ընտրանիից' : 'Ավելացնել ընտրանի',
                       ),
                     ),
                   ),
@@ -152,6 +152,7 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                             : Colors.white,
                       ),
                       onPressed: () {
+                        if (GuestAccess.requireAccount(context)) return;
                         setState(() {
                           SelectedPlacesService.togglePlace(place);
                         });
@@ -161,9 +162,7 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                         color: isPinned ? Colors.red : Colors.white,
                       ),
                       label: Text(
-                        isPinned
-                            ? 'Հեռացնել քարտեզից'
-                            : 'Ցանկանում եմ գնալ',
+                        isPinned ? 'Հեռացնել քարտեզից' : 'Ցանկանում եմ գնալ',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -195,10 +194,13 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                             backgroundColor: const Color(0xFF1A73E8),
                             foregroundColor: Colors.white,
                           ),
-                          onPressed: () => MapService.openOpenStreetMap(
-                            latitude: place.latitude,
-                            longitude: place.longitude,
-                          ),
+                          onPressed: () {
+                            if (GuestAccess.requireAccount(context)) return;
+                            MapService.openOpenStreetMap(
+                              latitude: place.latitude,
+                              longitude: place.longitude,
+                            );
+                          },
                           icon: const Icon(Icons.map, size: 15),
                           label: const Text('OpenStreetMap'),
                         ),
@@ -209,10 +211,13 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: TextButton.icon(
-                      onPressed: () => MapService.openDirections(
-                        latitude: place.latitude,
-                        longitude: place.longitude,
-                      ),
+                      onPressed: () {
+                        if (GuestAccess.requireAccount(context)) return;
+                        MapService.openDirections(
+                          latitude: place.latitude,
+                          longitude: place.longitude,
+                        );
+                      },
                       icon: const Icon(
                         Icons.directions,
                         color: Color(0xFF1A73E8),
