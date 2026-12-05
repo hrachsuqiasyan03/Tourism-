@@ -118,6 +118,15 @@ class Trip {
       numberOfTravelers: numberOfTravelers,
       preferences: List.of(preferences),
       estimatedBudget: estimatedBudget,
+      expenses: [
+        for (final expense in expenses)
+          TripExpense(
+            category: expense.category,
+            amount: expense.amount,
+            description: expense.description,
+            date: expense.date,
+          ),
+      ],
     );
     for (var index = 0; index < days.length; index++) {
       if (index >= copy.days.length) break;
