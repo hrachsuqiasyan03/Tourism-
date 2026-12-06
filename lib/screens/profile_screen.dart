@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/profile_repository.dart';
 import '../services/guest_access.dart';
+import '../services/auth_service.dart';
 import 'edit_profile_screen.dart';
 import 'login_screen.dart';
 import 'settings_screen.dart';
@@ -90,12 +91,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.pushReplacement(
+                      onPressed: () async {
+                        await AuthService.logout();
+                        GuestAccess.isGuest = false;
+                        if (!context.mounted) return;
+                        Navigator.pushAndRemoveUntil(
                           context,
                           MaterialPageRoute(
                             builder: (_) => const LoginScreen(),
                           ),
+                          (_) => false,
                         );
                       },
                       style: OutlinedButton.styleFrom(

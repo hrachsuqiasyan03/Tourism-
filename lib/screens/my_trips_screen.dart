@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -26,7 +28,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
       context,
       MaterialPageRoute(builder: (_) => const CreateTripScreen()),
     );
-    if (trip != null) TripRepository.add(trip);
+    if (trip != null) await TripRepository.add(trip);
   }
 
   Future<void> _generateTrip() async {
@@ -36,10 +38,11 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
       MaterialPageRoute(builder: (_) => const SmartTripScreen()),
     );
     if (trip == null || !mounted) return;
-    TripRepository.add(trip);
+    final saved = await TripRepository.add(trip);
+    if (saved == null || !mounted) return;
     await Navigator.push<void>(
       context,
-      MaterialPageRoute(builder: (_) => TripDetailsScreen(trip: trip)),
+      MaterialPageRoute(builder: (_) => TripDetailsScreen(trip: saved)),
     );
   }
 
@@ -49,7 +52,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
       context,
       MaterialPageRoute(builder: (_) => CreateTripScreen(trip: trip)),
     );
-    if (updated != null) TripRepository.update(updated);
+    if (updated != null) await TripRepository.update(updated);
   }
 
   Future<void> _deleteTrip(Trip trip) async {
@@ -71,7 +74,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
         ],
       ),
     );
-    if (confirmed == true) TripRepository.delete(trip);
+    if (confirmed == true) await TripRepository.delete(trip);
   }
 
   Future<void> _shareTrip(Trip trip) async {
@@ -332,7 +335,9 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                           if (action == 'delete') _deleteTrip(trip);
                           if (action == 'duplicate') {
                             if (GuestAccess.requireAccount(context)) return;
-                            TripRepository.add(trip.duplicate());
+                            unawaited(
+                              TripRepository.duplicate(trip).then((_) {}),
+                            );
                           }
                           if (action == 'share') _shareTrip(trip);
                         },

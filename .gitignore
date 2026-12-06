@@ -34,6 +34,12 @@ assets/
 .pub-cache/
 .pub/
 /build/
+node_modules/
+**/.env
+/backend/data/
+*.db
+*.db-shm
+*.db-wal
 /coverage/
 
 # Symbolication related

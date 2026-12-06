@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'main_screen.dart';
-import 'map.dart';
 import 'register_screen.dart';
 import '../services/guest_access.dart';
+import '../services/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -13,14 +13,42 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  bool _submitting = false;
 
   @override
   void dispose() {
     _email.dispose();
     _password.dispose();
     super.dispose();
+  }
+
+  Future<void> _login() async {
+    if (!_formKey.currentState!.validate() || _submitting) return;
+    setState(() => _submitting = true);
+    try {
+      await AuthService.login(
+        email: _email.text.trim(),
+        password: _password.text,
+      );
+      if (!mounted) return;
+      GuestAccess.isGuest = false;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const MainScreen()),
+        (_) => false,
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   @override
@@ -32,7 +60,9 @@ class _LoginScreenState extends State<LoginScreen> {
             padding: const EdgeInsets.all(22),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
-              child: Column(
+              child: Form(
+                key: _formKey,
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const Icon(
@@ -75,15 +105,26 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                           const SizedBox(height: 22),
-                          TextField(
+                          TextFormField(
                             controller: _email,
+                            keyboardType: TextInputType.emailAddress,
                             decoration: const InputDecoration(
                               labelText: 'Էլ. փոստ',
                               prefixIcon: Icon(Icons.mail_outline_rounded),
                             ),
+                            validator: (value) {
+                              final email = value?.trim() ?? '';
+                              if (email.isEmpty ||
+                                  !RegExp(
+                                    r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                                  ).hasMatch(email)) {
+                                return 'Մուտքագրեք վավեր էլեկտրոնային հասցեն։';
+                              }
+                              return null;
+                            },
                           ),
                           const SizedBox(height: 14),
-                          TextField(
+                          TextFormField(
                             controller: _password,
                             obscureText: true,
                             autofillHints: const [AutofillHints.password],
@@ -91,20 +132,15 @@ class _LoginScreenState extends State<LoginScreen> {
                               labelText: 'Գաղտնաբառ',
                               prefixIcon: Icon(Icons.lock_outline_rounded),
                             ),
+                            validator: (value) => value == null || value.isEmpty
+                                ? 'Մուտքագրեք գաղտնաբառը։'
+                                : null,
                           ),
                           const SizedBox(height: 20),
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton(
-                              onPressed: () {
-                                GuestAccess.isGuest = false;
-                                Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => const MainScreen(),
-                                  ),
-                                );
-                              },
+                              onPressed: _submitting ? null : _login,
                               child: const Text('Մուտք'),
                             ),
                           ),
@@ -127,9 +163,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   OutlinedButton.icon(
                     onPressed: () {
                       GuestAccess.isGuest = true;
-                      Navigator.pushReplacement(
+                      Navigator.pushAndRemoveUntil(
                         context,
                         MaterialPageRoute(builder: (_) => const MainScreen()),
+                        (_) => false,
                       );
                     },
                     icon: const Icon(Icons.map_outlined),

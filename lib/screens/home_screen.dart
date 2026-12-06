@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../data/categories.dart';
-import '../data/mock_places.dart' as mock;
-import '../data/mock_regions.dart';
+import '../data/catalog.dart' as mock;
+import '../data/catalog.dart';
 import '../models/place.dart';
 import '../models/region.dart';
 import 'map.dart';

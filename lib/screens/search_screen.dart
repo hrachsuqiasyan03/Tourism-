@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_places.dart';
+import '../data/catalog.dart';
 import '../models/place.dart';
 import '../services/search_history_service.dart';
 import '../widgets/place_card.dart';

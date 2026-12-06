@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'services/app_settings.dart';
 import 'screens/splash_screen.dart';
+import 'services/app_feedback.dart';
 
 void main() {
   runApp(const VirtualTourismApp());
@@ -19,6 +20,7 @@ class VirtualTourismApp extends StatelessWidget {
       builder: (context, themeMode, _) => ValueListenableBuilder<AppLanguage>(
         valueListenable: AppSettings.language,
         builder: (context, language, _) => MaterialApp(
+          scaffoldMessengerKey: AppFeedback.messengerKey,
           debugShowCheckedModeBanner: false,
           title: 'ArmTravel',
           themeMode: themeMode,

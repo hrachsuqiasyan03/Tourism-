@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_places.dart';
+import '../data/catalog.dart';
 import '../models/region.dart';
 import '../widgets/city_card.dart';
 import 'city_details_screen.dart';

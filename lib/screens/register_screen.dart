@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../services/app_settings.dart';
 import '../services/guest_access.dart';
+import '../services/auth_service.dart';
+import 'main_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -11,6 +13,47 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _submitting = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _register() async {
+    if (!_formKey.currentState!.validate() || _submitting) return;
+    setState(() => _submitting = true);
+    try {
+      await AuthService.register(
+        email: _email.text.trim(),
+        password: _password.text,
+        displayName: _name.text.trim(),
+      );
+      if (!mounted) return;
+      GuestAccess.isGuest = false;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const MainScreen()),
+        (_) => false,
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final language = AppSettings.language.value;
@@ -26,7 +69,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
             final selectedLabels = _RegisterLabels.forLanguage(
               selectedLanguage,
             );
-            return Column(
+            return Form(
+              key: _formKey,
+              child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _LanguageSelector(
@@ -34,39 +79,54 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   onChanged: (value) => AppSettings.language.value = value,
                 ),
                 const SizedBox(height: 18),
-                TextField(
+                TextFormField(
+                  controller: _name,
                   decoration: InputDecoration(
                     labelText: selectedLabels.name,
                     border: const OutlineInputBorder(),
                   ),
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? 'Մուտքագրեք ձեր անունը։'
+                      : null,
                 ),
                 const SizedBox(height: 15),
-                TextField(
+                TextFormField(
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
                     labelText: selectedLabels.email,
                     border: const OutlineInputBorder(),
                   ),
+                  validator: (value) {
+                    final email = value?.trim() ?? '';
+                    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                            .hasMatch(email)
+                        ? null
+                        : 'Մուտքագրեք վավեր էլեկտրոնային հասցեն։';
+                  },
                 ),
                 const SizedBox(height: 15),
-                TextField(
+                TextFormField(
+                  controller: _password,
                   obscureText: true,
                   decoration: InputDecoration(
                     labelText: selectedLabels.password,
                     border: const OutlineInputBorder(),
                   ),
+                  validator: (value) => value == null || value.length < 8
+                      ? 'Գաղտնաբառը պետք է պարունակի առնվազն 8 նիշ։'
+                      : null,
                 ),
                 const SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () {
-                      GuestAccess.isGuest = false;
-                      Navigator.pop(context, true);
-                    },
+                    onPressed: _submitting ? null : _register,
                     child: Text(selectedLabels.register),
                   ),
                 ),
               ],
+            ),
             );
           },
         ),

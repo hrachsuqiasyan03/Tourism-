@@ -1,8 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
+import '../data/catalog.dart';
+import '../services/auth_service.dart';
 import 'login_screen.dart';
+import 'main_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -12,73 +13,108 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  Timer? _timer;
+  bool _loading = true;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
+    _initialize();
+  }
 
-    _timer = Timer(const Duration(seconds: 2), () {
+  Future<void> _initialize() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await CatalogRepository.load();
+      final restored = await AuthService.restoreSession();
+      await Future<void>.delayed(const Duration(seconds: 2));
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const LoginScreen()),
+        MaterialPageRoute(
+          builder: (_) => restored ? const MainScreen() : const LoginScreen(),
+        ),
       );
-    });
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _error = error.toString();
+        });
+      }
+    }
   }
 
   @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset('assets/images/places/Background_screen.jpg', fit: BoxFit.cover),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withValues(alpha: .1),
-                  Colors.black.withValues(alpha: .7),
-                ],
-              ),
+  Widget build(BuildContext context) => Scaffold(
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          'assets/images/places/Background_screen.jpg',
+          fit: BoxFit.cover,
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.black.withValues(alpha: .1),
+                Colors.black.withValues(alpha: .7),
+              ],
             ),
           ),
-          const SafeArea(
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.explore_rounded, size: 66, color: Colors.white),
-                  SizedBox(height: 15),
-                  Text(
-                    'ArmTravel',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 34,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -.7,
+        ),
+        SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.explore_rounded, size: 66, color: Colors.white),
+                const SizedBox(height: 15),
+                const Text(
+                  'ArmTravel',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 34,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -.7,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Գտեք Հայաստանի հոգին',
+                  style: TextStyle(color: Colors.white70, fontSize: 15),
+                ),
+                if (_loading) ...[
+                  const SizedBox(height: 24),
+                  const CircularProgressIndicator(color: Colors.white),
+                ],
+                if (_error != null) ...[
+                  const SizedBox(height: 24),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 28),
+                    child: Text(
+                      _error!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white),
                     ),
                   ),
-                  SizedBox(height: 6),
-                  Text(
-                    'Գտեք Հայաստանի հոգին',
-                    style: TextStyle(color: Colors.white70, fontSize: 15),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: _initialize,
+                    child: const Text('Կրկնել'),
                   ),
                 ],
-              ),
+              ],
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
 }

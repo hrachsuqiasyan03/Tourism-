@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/app_locale.dart';
-import '../data/mock_places.dart' as mock;
+import '../data/catalog.dart' as mock;
 import '../models/place.dart';
 import '../models/trip.dart';
 import '../services/trip_repository.dart';
@@ -62,7 +62,7 @@ class _DestinationSelectionScreenState
     }).toList();
   }
 
-  void _add(Place place) {
+  Future<void> _add(Place place) async {
     if (GuestAccess.requireAccount(context)) return;
     if (widget.trip.places.any((item) => item.id == place.id)) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -77,7 +77,7 @@ class _DestinationSelectionScreenState
               Duration(minutes: lastVisit.visitMinutes + 30),
             );
       day.places.add(TripPlace(place: place, arrivalTime: arrival));
-      TripRepository.update(widget.trip);
+      await TripRepository.update(widget.trip);
       setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

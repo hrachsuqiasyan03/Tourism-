@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_places.dart';
+import '../data/catalog.dart';
 import '../models/trip.dart';
 
 class CreateTripScreen extends StatefulWidget {

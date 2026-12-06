@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -34,8 +35,13 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
 
   void _changed() {
     if (GuestAccess.requireAccount(context)) return;
-    TripRepository.update(_trip);
     setState(() {});
+    unawaited(_persistChanges());
+  }
+
+  Future<void> _persistChanges() async {
+    await TripRepository.update(_trip);
+    if (mounted) setState(() {});
   }
 
   String _date(DateTime date) =>
@@ -770,14 +776,14 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                   ),
                   minHeight: 8,
                   borderRadius: BorderRadius.circular(8),
-                  color: _trip.actualExpenses > _trip.estimatedBudget
+                  color: _trip.overBudget
                       ? Colors.red
                       : _forest,
                 ),
               ],
               const SizedBox(height: 8),
               Text(
-                'Մեկ ճանապարհորդի հաշվով՝ ${_money(_trip.actualExpenses / _trip.numberOfTravelers)}',
+                'Մեկ ճանապարհորդի հաշվով՝ ${_money(_trip.perTravelerCost)}',
                 style: const TextStyle(fontSize: 12, color: Colors.black54),
               ),
             ],
@@ -813,9 +819,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
         )
       else ...[
         ...TripExpenseCategory.values.map((category) {
-          final total = _trip.expenses
-              .where((expense) => expense.category == category)
-              .fold<double>(0, (sum, expense) => sum + expense.amount);
+          final total = _trip.categoryTotal(category);
           if (total == 0) return const SizedBox.shrink();
           return Padding(
             padding: const EdgeInsets.only(bottom: 7),
@@ -849,9 +853,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                           ),
                           const SizedBox(height: 6),
                           LinearProgressIndicator(
-                            value: _trip.actualExpenses == 0
-                                ? 0
-                                : total / _trip.actualExpenses,
+                            value: _trip.categoryShare(category),
                             minHeight: 5,
                             borderRadius: BorderRadius.circular(4),
                             color: _forest,

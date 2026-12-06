@@ -3,8 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../data/mock_places.dart';
-import '../data/mock_regions.dart';
+import '../data/catalog.dart';
 import '../models/place.dart';
 import '../services/favorites_service.dart';
 import '../services/guest_access.dart';
