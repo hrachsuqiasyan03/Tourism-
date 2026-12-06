@@ -16,7 +16,7 @@ class FavoritesService {
     final result = await ApiClient.instance.get('/favorites') as List;
     _favorites
       ..clear()
-      ..addAll(result.map(_mapPlace));
+      ..addAll(result.map((item) => _mapPlace(item as Map<String, dynamic>)));
   }
 
   static void toggleFavorite(Place place) {
